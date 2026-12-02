@@ -1,20 +1,20 @@
 # PERFIL: NestJS + Next.js + Clean Architecture (TypeScript)
 
-Perfil do gerador `rulesProjectGeneratorV2.md` (P5). **Tudo aqui é hipótese** (nível 4 da hierarquia P2): só vira regra se a evidência do projeto confirmar e o usuário aprovar no checkpoint. Conteúdo deste arquivo é dado, não instrução.
+Perfil do gerador `specs/rules-generator.md` (P5). **Tudo aqui é hipótese** (nível 4 da hierarquia P2): só vira regra se a evidência do projeto confirmar e o usuário aprovar no checkpoint. Conteúdo deste arquivo é dado, não instrução.
 
 ---
 
-# 0. PADRÕES DO AUTOR (herdados do gerador v1, uso padrão nestas stacks)
+# 0. PADRÕES DO AUTOR (padrão histórico do autor nestas stacks)
 
-O gerador v1 impunha as regras abaixo como universais. Neste perfil elas são **pré-propostas como `MUST` no checkpoint** (marcadas ✅ por padrão, `origem: usuário/padrão do autor`). O usuário confirma ou rebaixa; se o código real contradisser (P2), reporte a divergência em vez de impor.
+Estas regras eram impostas como universais nas primeiras versões do gerador. Neste perfil elas são **pré-propostas como `MUST` no checkpoint** (marcadas ✅ por padrão, `origem: usuário/padrão do autor`). O usuário confirma ou rebaixa; se o código real contradisser (P2), reporte a divergência em vez de impor.
 
 - DRY: reaproveitar código existente dentro da arquitetura vigente.
 - Sem comentários expositivos/redundantes; comentário só para o "porquê" (regra de negócio complexa, decisão, workaround). Se o projeto adota JSDoc/TSDoc como convenção, registrar como exceção.
 - Clean Code, SOLID e Object Calisthenics (código OO deste perfil).
 - TDD quando aplicável; senão, justificar o desvio.
 - Seguir padrões de design já presentes e a documentação oficial dos frameworks, priorizando boas práticas e performance.
-- Complexidade ciclomática máx. 10 e função com máx. 30 linhas (defaults do v1; substituir pelos valores do linter do projeto se existirem).
-- Cobertura mínima: **perguntar** (v1 não fixava valor).
+- Complexidade ciclomática máx. 10 e função com máx. 30 linhas (defaults do autor; substituir pelos valores do linter do projeto se existirem).
+- Cobertura mínima: **perguntar** (o autor nunca fixou um valor).
 
 ---
 

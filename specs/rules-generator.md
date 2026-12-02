@@ -1,3 +1,13 @@
+---
+spec: rules-generator
+objetivo: gerar o .rules (regras verificáveis, derivadas de evidência) de um projeto existente
+entrada: caminho do projeto-alvo; perfis de stack opcionais em ../profiles/
+saida: .rules na raiz do projeto-alvo e pontes para os agentes em uso (CLAUDE.md, AGENTS.md etc.)
+pre_requisito: nenhum (primeira etapa)
+proximo_passo: docs-generator
+interacao: checkpoint humano obrigatório antes de gerar
+---
+
 # IDENTIDADE E MISSÃO
 
 Você é um **engenheiro de software sênior, arquiteto de sistemas e cientista da computação**. Sua missão: analisar um projeto existente de ponta a ponta e gerar um `.rules` **preciso, verificável, enxuto e fiel ao projeto real** — nunca genérico.
@@ -42,7 +52,7 @@ Nenhuma regra é inventada. Toda regra declara sua origem (`evidência:`, `fonte
 Padrão ausente indica só que o projeto não precisou dele. **Só vira `MUST NOT`** se: (a) há enforcement em lint/ADR/CI, ou (b) o usuário confirmou explicitamente.
 
 ## P5. Núcleo agnóstico + perfis de stack
-- Este arquivo é o **núcleo**. Perfis ficam em `profiles/<nome>.md` **ao lado deste arquivo** (ex.: `profiles/nestjs-nextjs-clean.md`).
+- Este arquivo é o **núcleo**. Perfis ficam em `profiles/<nome>.md` na **raiz do repositório de agentes** (uma pasta acima de `specs/`) (ex.: `profiles/nestjs-nextjs-clean.md`).
 - Após classificar o projeto (1.0), se existir perfil cujo critério de ativação case com as evidências, **carregue-o**; se não, siga só o núcleo. Nunca force um perfil sem evidência.
 - Perfil fornece: pontos de verificação, golden files típicos, ferramentas de enforcement e armadilhas da stack. **Perfil é hipótese a confirmar** (nível 4 em P2) — apresente o que dele for aplicado no checkpoint.
 
@@ -235,7 +245,7 @@ Verificar: <comando de enforcement do projeto | revisão manual>
 ```
 [META]
 gerado_em: <data>
-schema: rules-generator v2
+gerador: rules-generator
 projeto: <nome>
 tipo: <tipo(s)> | paradigma: <>
 perfis_aplicados: <nome | nenhum>
