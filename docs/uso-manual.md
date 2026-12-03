@@ -35,7 +35,7 @@ Projeto alvo: $(pwd)
 Perfis de stack: $AGENTS_REPO/profiles/"
 ```
 
-A linha `Perfis de stack` só se aplica ao `rules-generator`. Use o modo interativo (sem `-p`), pois você precisa responder aos checkpoints.
+A linha `Perfis de stack` só se aplica ao `rules-generator`. No `project-analyzer`, troque-a por `Módulos do spec: $AGENTS_REPO/specs/project-analyzer/`: o spec principal carrega os módulos dessa pasta e para se não os encontrar. Use o modo interativo (sem `-p`), pois você precisa responder aos checkpoints.
 
 PowerShell:
 
@@ -54,6 +54,7 @@ Para outra IA de terminal, abra a sessão e faça o Passo 4 do cenário B.
 ```
 Projeto alvo: <raiz do projeto aberto>
 Perfis de stack (só rules-generator): <cole profiles/<perfil>.md ou indique o arquivo>
+Módulos do spec (só project-analyzer): <caminho de specs/project-analyzer/ neste repositório>
 ```
 
 4. Envie.
@@ -61,6 +62,8 @@ Perfis de stack (só rules-generator): <cole profiles/<perfil>.md ou indique o a
 ## Cenário C: chat web (parcial)
 
 Faça os passos do cenário B, mas, em vez do caminho, cole junto ao prompt: a árvore de pastas (`tree -L 3` ou equivalente), os manifestos (`package.json`, `pyproject.toml`...), configs de lint/CI e 3 a 5 arquivos representativos. **Remova segredos antes de colar.** A IA não mede o que não viu; trate porcentagens como estimativa.
+
+No `project-analyzer`, o chat web também precisa dos módulos de `specs/project-analyzer/` que o spec pedir (cole-os quando ela solicitar). Sem acesso ao projeto, nenhuma ferramenta automática roda: a auditoria fica restrita à leitura do que você colou e serve só como triagem.
 
 ## O que acontece depois (rules-generator)
 
@@ -81,4 +84,4 @@ Respostas: P1: ..., P2: usar o default, P3: ...
 
 Se a IA tentar gerar antes do checkpoint, interrompa: "não gere nada antes da minha confirmação".
 
-O `docs-generator` tem dois checkpoints (plano de docs; aplicação no README). O `project-analyzer` não tem: é somente leitura e grava os relatórios em pasta local fora de qualquer repositório.
+O `docs-generator` tem dois checkpoints (plano de docs; aplicação no README). O `project-analyzer` é somente leitura e grava os relatórios em pasta local fora de qualquer repositório. Ele pode fazer perguntas curtas sobre os fluxos críticos do negócio (dispensáveis com `interacao: autonomo` ou com `contexto_negocio` na entrada) e pede confirmação antes de executar código do projeto fora de container.

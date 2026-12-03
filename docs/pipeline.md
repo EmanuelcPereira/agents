@@ -13,7 +13,7 @@ projeto-alvo ──► rules-generator ──► docs-generator ──► projec
 |---|---|---|---|---|
 | 1 | `specs/rules-generator.md` | código do projeto, `profiles/` | `.rules` + pontes (`CLAUDE.md`, `AGENTS.md`...) | checkpoint antes de gerar |
 | 2 | `specs/docs-generator.md` | `.rules`, código | `docs/`; `README.md` só após confirmação | checkpoint do plano e do README |
-| 3 | `specs/project-analyzer.md` | `.rules` (recomendado), código | 6 relatórios em pasta local | nenhuma (somente leitura) |
+| 3 | `specs/project-analyzer.md` (+ módulos em `specs/project-analyzer/`) | `.rules` (recomendado), código | relatórios, `achados.json`, SARIF e SBOM em pasta local | perguntas opcionais sobre fluxos críticos; confirmação para executar código fora de container (somente leitura no projeto) |
 
 ## Regras da ordem
 

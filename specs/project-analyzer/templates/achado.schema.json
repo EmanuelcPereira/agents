@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project-analyzer/achado.schema.json",
+  "title": "Achado do project-analyzer v2",
+  "description": "Um achado de auditoria. achados.json é um array destes objetos. Nenhum campo pode conter valor de segredo.",
+  "type": "object",
+  "required": ["id", "area", "titulo", "severidade", "confianca", "localizacao", "evidencia", "origem", "problema", "impacto", "solucao"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$",
+      "description": "Fingerprint estável (Fase 5.3). Não depende do número de linha."
+    },
+    "area": { "enum": ["seguranca", "performance", "qualidade", "testes", "arquitetura"] },
+    "titulo": { "type": "string", "maxLength": 120 },
+    "severidade": { "enum": ["critico", "alto", "medio", "baixo"] },
+    "confianca": { "enum": ["confirmado", "provavel", "suspeito"] },
+    "prioridade": {
+      "enum": ["P0", "P1", "P2", "P3"],
+      "description": "Preenchida na Fase 5."
+    },
+    "localizacao": {
+      "type": "object",
+      "required": ["arquivo", "linha_inicio"],
+      "additionalProperties": false,
+      "properties": {
+        "arquivo": { "type": "string", "description": "Caminho relativo à raiz do projeto." },
+        "linha_inicio": { "type": "integer", "minimum": 1 },
+        "linha_fim": { "type": "integer", "minimum": 1 },
+        "simbolo": { "type": "string", "description": "Função, método ou classe envolvente." },
+        "commit": { "type": "string", "description": "Apenas para achados no histórico Git." },
+        "ocorrencias": {
+          "type": "array",
+          "description": "Outras ocorrências do mesmo padrão, quando o achado é agrupado.",
+          "items": { "type": "string", "pattern": "^.+:[0-9]+$" }
+        }
+      }
+    },
+    "evidencia": {
+      "type": "string",
+      "description": "Trecho lido nesta execução, com no máximo 15 linhas. Segredos trocados por <REDACTED:tipo>."
+    },
+    "fluxo": {
+      "type": "array",
+      "description": "Caminho origem → destino, para achados de injeção, SSRF, controle de acesso etc.",
+      "items": {
+        "type": "object",
+        "required": ["local", "descricao"],
+        "additionalProperties": false,
+        "properties": {
+          "local": { "type": "string", "pattern": "^.+:[0-9]+$" },
+          "descricao": { "type": "string" }
+        }
+      }
+    },
+    "categoria": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "owasp": { "type": "string", "pattern": "^A(0[1-9]|10):2025$" },
+        "complementar": { "type": "string", "description": "Ex.: API1:2023, M9, LLM01:2025." },
+        "cwe": { "type": "string", "pattern": "^CWE-[0-9]+$" }
+      }
+    },
+    "cvss": {
+      "type": "object",
+      "required": ["versao", "vetor", "nota"],
+      "additionalProperties": false,
+      "properties": {
+        "versao": { "enum": ["3.1", "4.0"] },
+        "vetor": { "type": "string" },
+        "nota": { "type": "number", "minimum": 0, "maximum": 10 }
+      }
+    },
+    "dependencia": {
+      "type": "object",
+      "required": ["pacote", "versao_instalada"],
+      "additionalProperties": false,
+      "properties": {
+        "pacote": { "type": "string" },
+        "versao_instalada": { "type": "string" },
+        "versao_corrigida": { "type": "string" },
+        "cves": { "type": "array", "items": { "type": "string", "pattern": "^CVE-[0-9]{4}-[0-9]+$" } },
+        "kev": { "type": "boolean" },
+        "epss": { "type": "number", "minimum": 0, "maximum": 1 },
+        "alcancavel": { "enum": ["sim", "nao", "desconhecida"] }
+      }
+    },
+    "origem": {
+      "type": "object",
+      "required": ["tipo"],
+      "additionalProperties": false,
+      "properties": {
+        "tipo": { "enum": ["ferramenta", "revisao-manual", "ferramenta+revisao"] },
+        "ferramenta": { "type": "string" },
+        "regra": { "type": "string" }
+      }
+    },
+    "regra_rules": { "type": "string", "description": "ID da regra do .rules violada, se houver." },
+    "problema": { "type": "string" },
+    "impacto": { "type": "string" },
+    "solucao": { "type": "string" },
+    "codigo_corrigido": {
+      "type": "object",
+      "required": ["linguagem", "codigo"],
+      "additionalProperties": false,
+      "properties": {
+        "linguagem": { "type": "string" },
+        "codigo": { "type": "string" }
+      }
+    },
+    "esforco": { "enum": ["P", "M", "G"], "description": "P = horas, M = dias, G = semanas." },
+    "verificacao": {
+      "type": "object",
+      "required": ["status"],
+      "additionalProperties": false,
+      "properties": {
+        "status": { "enum": ["mantido", "rebaixado", "descartado", "nao-verificado"] },
+        "justificativa": { "type": "string" },
+        "evidencia_refutacao": { "type": "string" }
+      }
+    },
+    "situacao_baseline": { "enum": ["novo", "persistente", "reaberto"] },
+    "relacionados": {
+      "type": "array",
+      "description": "IDs de achados de outras áreas sobre o mesmo local (Fase 5.1).",
+      "items": { "type": "string", "pattern": "^[0-9a-f]{16}$" }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "confianca": { "const": "suspeito" } } },
+      "then": {
+        "properties": {
+          "severidade": { "not": { "const": "critico" } },
+          "prioridade": { "enum": ["P2", "P3"] }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "area": { "const": "seguranca" } } },
+      "then": { "required": ["categoria"], "properties": { "categoria": { "required": ["owasp"] } } }
+    }
+  ]
+}
