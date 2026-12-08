@@ -122,6 +122,17 @@
       }
     },
     "situacao_baseline": { "enum": ["novo", "persistente", "reaberto"] },
+    "decisao": {
+      "type": "object",
+      "description": "Decisão do usuário aplicada na Fase 5 (politicas/decisoes.md). nao-corrigir = suprimido.",
+      "required": ["tipo", "justificativa", "data"],
+      "additionalProperties": false,
+      "properties": {
+        "tipo": { "enum": ["nao-corrigir", "corrigido"] },
+        "justificativa": { "type": "string", "minLength": 1 },
+        "data": { "type": "string" }
+      }
+    },
     "relacionados": {
       "type": "array",
       "description": "IDs de achados de outras áreas sobre o mesmo local (Fase 5.1).",

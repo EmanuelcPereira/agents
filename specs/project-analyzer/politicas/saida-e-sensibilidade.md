@@ -13,6 +13,7 @@ Os relatórios descrevem vulnerabilidades exploráveis e o mapa da aplicação. 
 Montar o caminho final com a API de junção de caminhos da plataforma: `<base>/<nome-da-app>/<AAAA-MM-DD-HHmm>/`.
 - Nome da aplicação em kebab-case, sem acentos.
 - Uma pasta por execução; execuções anteriores nunca são sobrescritas.
+- Na pasta da aplicação, `decisoes.json` é atualizado entre execuções (`politicas/decisoes.md`), com o mesmo cuidado de sensibilidade dos relatórios.
 
 ## 2. Validações antes de gravar
 

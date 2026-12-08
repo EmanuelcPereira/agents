@@ -21,6 +21,8 @@
 
 Baseline: {{data e pasta da execução anterior | nenhuma}}
 
+Suprimidos por decisão do usuário: {{n}} (fora das contagens; ver `decisoes.json`) · Marcações ignoradas: {{ids ou "nenhuma"}}
+
 ## Top 10 por risco
 
 | # | Prioridade | Severidade | Confiança | Área | Título | Local |

@@ -17,10 +17,14 @@
 
 ## Achados
 
+Para encerrar um achado, marque uma das caixas e escreva a justificativa na mesma linha. **Não vou corrigir** o retira das próximas execuções; **Corrigido** é conferido no código e reabre o achado se o problema continuar.
+
 <!-- Ordem: prioridade → severidade → confiança. Repetir o bloco abaixo para cada achado. -->
 
 ### [{{P0}}][{{CRÍTICO}}] {{Título}}: `{{arquivo.ext:linha}}`
 
+- [ ] **Corrigido** · **Justificativa:**
+- [ ] **Não vou corrigir** · **Justificativa:**
 - **ID:** `{{id}}` · **Situação:** {{novo | persistente | reaberto}}
 - **Confiança:** {{Confirmado | Provável | Suspeito}} · **Verificação independente:** {{mantido | rebaixado (motivo) | não verificado}}
 - **Categoria:** {{OWASP A0X:2025}} · {{CWE-NNN}} · {{API1:2023, se houver}} <!-- só segurança, ou achados de outra área com impacto de segurança -->

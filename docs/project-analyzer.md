@@ -57,6 +57,22 @@ O agente se recusa a gravar dentro de uma working tree Git e cria a pasta com pe
 
 Cada achado tem um identificador estável que não depende do número de linha. Isso permite comparar com a execução anterior: `novo`, `persistente`, `reaberto`, `corrigido` ou `não reavaliado`.
 
+## Encerrar um achado
+
+Cada achado dos relatórios por área tem duas caixas. Marque uma e escreva a justificativa na mesma linha:
+
+```text
+- [x] **Não vou corrigir** · **Justificativa:** risco aceito, rota só na rede interna
+```
+
+| Marca | Próximas execuções |
+|---|---|
+| **Não vou corrigir** | O achado não aparece mais; o resumo mostra só o total suprimido |
+| **Corrigido** | A auditoria confere no código; se o problema continuar, volta como `reaberto` |
+| Sem justificativa ou com as duas caixas | Ignorada: o achado continua aberto |
+
+As decisões ficam em `<base>/<app>/decisoes.json`. Para desfazer uma, troque o `tipo` dela para `revogada`. Regras completas: [`politicas/decisoes.md`](../specs/project-analyzer/politicas/decisoes.md).
+
 ## Entrada
 
 | Campo | Obrigatório | Descrição |
@@ -98,6 +114,7 @@ specs/project-analyzer/
   politicas/
     execucao-isolada.md                cópia de trabalho, modos, container, temporários
     saida-e-sensibilidade.md           pasta de saída, permissões, retenção, busca de segredos
+    decisoes.md                        achados encerrados pelo usuário e seu efeito
   referencias/
     ferramentas.md                     ferramentas por categoria e o que cada uma executa/envia
     owasp-top10-2025.md                categorias, links, checklist, focos por stack

@@ -1,6 +1,6 @@
 ---
 spec: project-analyzer
-versao: 2.0.0
+versao: 2.1.0
 objetivo: >
   Auditar um projeto em modo somente leitura (segurança pelo OWASP Top 10:2025 e,
   conforme o tipo de projeto, pelos Top 10 de API, Mobile e LLM; performance;
@@ -17,6 +17,7 @@ entrada:
 saida: >
   Relatórios Markdown, achados.json, achados.sarif e sbom.cdx.json numa pasta local
   do usuário, fora do projeto e de qualquer repositório Git. Nunca versionados.
+  Na pasta da aplicação, decisoes.json guarda os achados que o usuário encerrou.
 pre_requisito: arquivo .rules recomendado, não obrigatório
 proximo_passo: nenhum
 interacao: >
@@ -36,6 +37,7 @@ Carregue cada arquivo só na fase que o usa. Cada subagente recebe apenas os arq
 |---|---|---|
 | `politicas/execucao-isolada.md` | Cópia de trabalho, modos de execução, container | Fases 0, 2, 3 |
 | `politicas/saida-e-sensibilidade.md` | Pasta de saída, temporários, permissões, retenção | Fases 0, 5, 6 |
+| `politicas/decisoes.md` | Achados encerrados pelo usuário: marcação, memória e efeito | Fases 0, 5 |
 | `referencias/ferramentas.md` | Ferramentas automáticas por categoria e stack | Fase 2 |
 | `referencias/owasp-top10-2025.md` | Categorias e checklist de segurança | Agentes 01 e 06 |
 | `referencias/owasp-complementares.md` | API, Mobile e LLM Top 10 | Agentes 01 e 06, quando ativados |
@@ -153,6 +155,8 @@ Gravar `ficha.json` no diretório temporário:
 
 0.7 **Baseline.** Usar `baseline` se informado. Senão, procurar a execução mais recente da mesma aplicação na pasta base de relatórios e ler o `achados.json` dela. Sem baseline, todos os achados serão "novo".
 
+0.8 **Decisões do usuário.** Coletar as marcações das execuções anteriores conforme `politicas/decisoes.md`, seção 3.
+
 ## Fase 1: contexto de negócio e superfície de ataque
 
 1.1 **Contexto de negócio.** No modo `interativo`, perguntar uma vez, em bloco:
@@ -233,14 +237,16 @@ O verificador mantém, rebaixa ou descarta cada achado, com justificativa, e nã
 - `corrigido`, se o arquivo foi coberto por ferramenta ou revisão manual nesta execução;
 - `nao-reavaliado`, se não foi.
 
-5.5 **Arquivos gerados** na pasta da execução:
+5.5 **Decisões do usuário.** Aplicar `politicas/decisoes.md`, seção 4: o que o usuário encerrou como `nao-corrigir` sai dos relatórios; o marcado como `corrigido` que ainda existe volta como `reaberto`. As contagens e o top 10 vêm depois deste passo.
+
+5.6 **Arquivos gerados** na pasta da execução:
 
 | Arquivo | Conteúdo |
 |---|---|
 | `resumo.md` | `templates/resumo.md` |
 | `security.md`, `performance.md`, `quality.md`, `test-coverage.md`, `architecture.md` (só das áreas auditadas) | `templates/relatorio-especialidade.md` |
-| `achados.json` | Todos os achados, inclusive descartados, conforme `templates/achado.schema.json` |
-| `achados.sarif` | SARIF 2.1.0 com os achados não descartados; `id` em `partialFingerprints`; nível `error` para Crítico e Alto, `warning` para Médio, `note` para Baixo; nota numérica em `properties.security-severity` quando houver CVSS |
+| `achados.json` | Todos os achados, inclusive descartados e suprimidos, conforme `templates/achado.schema.json` |
+| `achados.sarif` | SARIF 2.1.0 com os achados não descartados nem suprimidos; `id` em `partialFingerprints`; nível `error` para Crítico e Alto, `warning` para Médio, `note` para Baixo; nota numérica em `properties.security-severity` quando houver CVSS |
 | `sbom.cdx.json` | SBOM CycloneDX, quando gerado na Fase 2 |
 
 Os nomes de arquivo da v1 foram mantidos para não quebrar quem já os consome.
@@ -256,14 +262,15 @@ O SARIF pode ser importado no DefectDojo, no code scanning do GitHub e em IDEs. 
 5. `achados.json` valida contra o schema. `achados.sarif` é JSON válido com `"version": "2.1.0"`.
 6. Projeto intacto: `HEAD` e `git -C <projeto> status --porcelain` iguais aos da Fase 0.
 7. A pasta de saída passou nas validações e tem permissão restrita ao usuário.
-8. Limpeza: apagar o diretório temporário (cópia, ficha, superfície, saídas brutas) e remover containers e volumes criados. Se a limpeza falhar, informar o caminho que ficou para trás.
+8. Cada achado dos relatórios por área tem as duas caixas de decisão vazias, e nenhum achado suprimido aparece fora de `achados.json`.
+9. Limpeza: apagar o diretório temporário (cópia, ficha, superfície, saídas brutas) e remover containers e volumes criados. Se a limpeza falhar, informar o caminho que ficou para trás.
 
-Se alguma verificação de 1 a 7 falhar, corrigir antes de entregar. O que não puder ser corrigido vai para Limitações e para a resposta final.
+Se alguma verificação de 1 a 8 falhar, corrigir antes de entregar. O que não puder ser corrigido vai para Limitações e para a resposta final.
 
 ## Saída final (resposta curta)
 
 1. Caminho absoluto da pasta de relatórios, no formato nativo do sistema operacional.
-2. Tabela de severidade por área e contagem por prioridade (P0–P3), com novos e corrigidos desde a baseline.
+2. Tabela de severidade por área e contagem por prioridade (P0–P3), com novos e corrigidos desde a baseline, e total suprimido por decisão do usuário.
 3. Os 5 achados P0/P1 de maior risco: título, `arquivo:linha`, severidade, confiança.
 4. Matriz OWASP, uma linha por categoria.
 5. Ferramentas que rodaram e que não rodaram; modo de execução usado.
